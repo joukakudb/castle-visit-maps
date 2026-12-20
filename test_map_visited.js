@@ -25,35 +25,47 @@ const prefCode = params.get("pref");  // "01"〜"47"
 //   - deleteflag
 // ===============================
 async function fetchCastles() {
-  const url =
-    `${SUPABASE_URL}/rest/v1/vw_castle_search` +
-    `?is_visited=eq.true` +
-    `&select=id,name_jp,latitude,longitude`;
+  const allCastles = [];
+  const pageSize = 500;
 
-  console.log("取得URL:", url);
+  for (let offset = 0; ; offset += pageSize) {
+    const url =
+      `${SUPABASE_URL}/rest/v1/vw_castle_search` +
+      `?is_visited=eq.true` +
+      `&select=id,name_jp,latitude,longitude` +
+      `&order=id.asc` +
+      `&limit=${pageSize}` +
+      `&offset=${offset}`;
 
-  const res = await fetch(url, {
-    headers: {
-      apikey: API_KEY,
-      Authorization: `Bearer ${API_KEY}`
+    const res = await fetch(url, {
+      headers: {
+        apikey: API_KEY,
+        Authorization: `Bearer ${API_KEY}`
+      }
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(
+        `Supabase取得エラー: ${JSON.stringify(data)}`
+      );
     }
-  });
 
-  const data = await res.json();
+    if (!Array.isArray(data)) {
+      throw new Error("取得データが配列ではありません");
+    }
 
-  console.log("HTTPステータス:", res.status);
-  console.log("取得データ:", data);
+    allCastles.push(...data);
 
-  if (!res.ok) {
-    console.error("Supabaseエラー:", data);
-    throw new Error(`Supabase取得失敗: ${res.status}`);
+    console.log(`取得中: ${allCastles.length}件`);
+
+    if (data.length < pageSize) break;
   }
 
-  if (!Array.isArray(data)) {
-    throw new Error("取得データが配列ではありません");
-  }
+  console.log("訪問済みの城の総取得件数:", allCastles.length);
 
-  return data;
+  return allCastles;
 }
 
 // ===============================
