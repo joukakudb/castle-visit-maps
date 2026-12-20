@@ -68,6 +68,10 @@ async function plotCastles() {
     map.fitBounds(window.castleLayer.getBounds(), { padding: [20, 20] });
   }
 }
+// 訪問済みの城を地図に表示
+plotCastles().catch(error => {
+  console.error("マーカー表示エラー:", error);
+});
 
 fetch('./layers.json')
   .then(response => response.json())
@@ -115,7 +119,3 @@ fetch('./layers.json')
   })
   .catch(error => console.error(error));
 
-// 訪問済みの城を地図に表示
-plotCastles().catch(error => {
-  console.error("マーカー表示エラー:", error);
-});
