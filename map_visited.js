@@ -72,7 +72,13 @@ async function plotCastles() {
            style="text-decoration: underline; color: #1a73e8; font-weight: bold;">
           ${c.name_jp}
         </a>
-      `);
+        `)
+  .bindTooltip(c.name_jp, {
+    permanent: true,
+    direction: "top",
+    offset: [0, -10],
+    opacity: 0.9
+  });
 
     window.castleLayer.addLayer(marker);
   });
