@@ -1,5 +1,5 @@
 // ===============================
-// 設定（あなたの Supabase プロジェクト URL を入れる）
+// 設定
 // ===============================
 const SUPABASE_URL = "https://sivzmjozrtbuedjzjxgw.supabase.co";
 const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpdnptam96cnRidWVkanpqeGd3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxMjUwMDgsImV4cCI6MjA5NTcwMTAwOH0.Mix2bOL-r8ZhWq88Ai386QAk0oCBOovN-GrlWIu9CGY";
@@ -7,135 +7,142 @@ const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsIn
 
 // ===============================
 // URLパラメータから都道府県コードを取得
-// 例: /map_pref.html?pref=02
+// CS立体図の切り替えにのみ使用
 // ===============================
 const params = new URLSearchParams(location.search);
-const prefCode = params.get("pref");  // "01"〜"47"
-
+const prefCode = params.get("pref");
 
 // ===============================
-// Supabase（by_pref）から都道府県内の城を取得
-// ===============================
-// by_pref のカラム名：
-//   - prefecture_id（都道府県コード）
-//   - castle_id
-//   - name_jp
-//   - latitude
-//   - longitude
-//   - deleteflag
+// Supabaseから訪問済みの城を全件取得
+// 500件ずつ分割取得
 // ===============================
 async function fetchCastles() {
-  const url =
-    `${SUPABASE_URL}/rest/v1/vw_castle_search` +
-    `?is_visited=eq.true` +
-    `&select=id,name_jp,latitude,longitude`;
+  const allCastles = [];
+  const pageSize = 500;
 
-  console.log("取得URL:", url);
+  for (let offset = 0; ; offset += pageSize) {
+    const url =
+      `${SUPABASE_URL}/rest/v1/vw_castle_search` +
+      `?is_visited=eq.true` +
+      `&select=id,name_jp,latitude,longitude` +
+      `&order=id.asc` +
+      `&limit=${pageSize}` +
+      `&offset=${offset}`;
 
-  const res = await fetch(url, {
-    headers: {
-      apikey: API_KEY,
-      Authorization: `Bearer ${API_KEY}`
+    const res = await fetch(url, {
+      headers: {
+        apikey: API_KEY,
+        Authorization: `Bearer ${API_KEY}`
+      }
+    });
+
+    const data = await res.json();
+console.log(
+  "Content-Range:",
+  res.headers.get("Content-Range")
+);
+    console.log("取得URL:", url);
+    console.log("HTTPステータス:", res.status);
+
+    if (!res.ok) {
+      console.error("Supabaseエラー:", data);
+      throw new Error(
+        `Supabase取得エラー: ${JSON.stringify(data)}`
+      );
     }
-  });
 
-  const data = await res.json();
+    if (!Array.isArray(data)) {
+      throw new Error("取得データが配列ではありません");
+    }
 
-  console.log("HTTPステータス:", res.status);
-  console.log("取得データ:", data);
+    allCastles.push(...data);
 
-  if (!res.ok) {
-    console.error("Supabaseエラー:", data);
-    throw new Error(`Supabase取得失敗: ${res.status}`);
+    console.log(`取得中: ${allCastles.length}件`);
+
+    // 最後のページなら終了
+    if (data.length < pageSize) {
+      break;
+    }
   }
 
-  if (!Array.isArray(data)) {
-    throw new Error("取得データが配列ではありません");
-  }
+  console.log(
+    "訪問済みの城の総取得件数:",
+    allCastles.length
+  );
 
-  return data;
+  return allCastles;
 }
 
 // ===============================
-// 城を全部プロット（MarkerCluster使用）
+// 城を地図に表示（MarkerCluster使用）
 // ===============================
 async function plotCastles() {
   const castles = await fetchCastles();
 
-  castles.forEach(c => {
-    if (!c.latitude || !c.longitude) return;
+  console.log("マーカー作成対象:", castles.length);
 
-    const marker = L.marker([c.latitude, c.longitude])      
-  // 城名を常時表示し、クリックで詳細ページを開く
-marker.bindTooltip(`
-  <a href="https://myvisitrecord-production.weweb.io/castle_detail/${c.id}"
-     target="_blank"
-     rel="noopener noreferrer"
-     style="color: #1a73e8; text-decoration: underline; font-weight: bold;">
-    ${c.name_jp}
-  </a>
-`, {
-  permanent: true,
-  direction: "top",
-  offset: [0, -10],
-  opacity: 0.9,
-  interactive: true
-});
+  // 重複表示を防止
+  window.castleLayer.clearLayers();
+
+  let markerCount = 0;
+
+  castles.forEach(c => {
+    const lat = Number(c.latitude);
+    const lng = Number(c.longitude);
+
+    // 緯度・経度が不正な場合はスキップ
+    if (
+      c.latitude == null ||
+      c.longitude == null ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      console.warn("座標不正の城:", c);
+      return;
+    }
+
+    // マーカー作成
+    const marker = L.marker([lat, lng]);
+
+    // 城名を常時表示し、クリックで詳細ページを開く
+    marker.bindTooltip(`
+      <a href="https://myvisitrecord-production.weweb.io/castle_detail/${encodeURIComponent(c.id)}"
+         target="_blank"
+         rel="noopener noreferrer"
+         style="color: #1a73e8; text-decoration: underline; font-weight: bold;">
+        ${c.name_jp}
+      </a>
+    `, {
+      permanent: true,
+      direction: "top",
+      offset: [0, -10],
+      opacity: 0.9,
+      interactive: true
+    });
+
     window.castleLayer.addLayer(marker);
+    markerCount++;
   });
 
-  if (window.castleLayer.getLayers().length > 0) {
-    map.fitBounds(window.castleLayer.getBounds(), { padding: [20, 20] });
+  console.log("マーカー作成件数:", markerCount);
+
+  // 全マーカーが収まるように地図を調整
+  if (markerCount > 0) {
+    map.fitBounds(window.castleLayer.getBounds(), {
+      padding: [20, 20]
+    });
   }
 }
+
+// ===============================
 // 訪問済みの城を地図に表示
+// ===============================
 plotCastles().catch(error => {
   console.error("マーカー表示エラー:", error);
 });
 
-fetch('./layers.json')
-  .then(response => response.json())
-  .then(layers => {
-
-    const layerInfo = layers[prefCode];
-
-    if (!layerInfo) return;
-
-    const csLayer = L.tileLayer(
-      layerInfo.url,
-      {
-        attribution: layerInfo.attribution,
-        maxZoom: 18
-      }
-    );
-
-    window.layerControl.addBaseLayer(
-  csLayer,
-  layerInfo.name
-  );
-
-  map.on('baselayerchange', function (e) {
-
-  // CS立体図が選ばれた時だけ
-  if (e.name === layerInfo.name) {
-
-    // Leafletの処理が終わってから実行
-    setTimeout(() => {
-
-      // 標準地図を下に追加
-      if (!map.hasLayer(std)) {
-        map.addLayer(std);
-      }
-
-      // CS立体図を上に追加
-      if (!map.hasLayer(csLayer)) {
-        map.addLayer(csLayer);
-      }
-
-    }, 0);
-  }
-});
-
-  })
-  .catch(error => console.error(error));
-
+// =============
