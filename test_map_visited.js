@@ -1,9 +1,9 @@
 // ===============================
-// Supabase設定
+// 設定（あなたの Supabase プロジェクト URL を入れる）
 // ===============================
-// 既存のSUPABASE_URLとAPI_KEYを使用
 const SUPABASE_URL = "https://sivzmjozrtbuedjzjxgw.supabase.co";
 const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpdnptam96cnRidWVkanpqeGd3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxMjUwMDgsImV4cCI6MjA5NTcwMTAwOH0.Mix2bOL-r8ZhWq88Ai386QAk0oCBOovN-GrlWIu9CGY";
+
 
 // ===============================
 // URLパラメータから都道府県コードを取得
