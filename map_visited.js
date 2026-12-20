@@ -24,11 +24,10 @@ const prefCode = params.get("pref");  // "01"〜"47"
 //   - longitude
 //   - deleteflag
 // ===============================
-async function fetchCastles(prefCode) {
+async function fetchCastles() {
 const url =
   `${SUPABASE_URL}/rest/v1/vw_castle_search` +
-  `?prefecture_id=eq.${prefCode}` +
-   `&is_visited=eq.true` +
+     `&is_visited=eq.true` +
   `&select=id,name_jp,latitude,longitude`;
 
   const res = await fetch(url, {
@@ -47,7 +46,7 @@ const url =
 // 城を全部プロット（MarkerCluster使用）
 // ===============================
 async function plotCastles() {
-  const castles = await fetchCastles(prefCode);
+  const castles = await fetchCastles();
 
   castles.forEach(c => {
     if (!c.latitude || !c.longitude) return;
