@@ -65,14 +65,7 @@ async function plotCastles() {
   castles.forEach(c => {
     if (!c.latitude || !c.longitude) return;
 
-    const marker = L.marker([c.latitude, c.longitude])
-      .bindPopup(`
-        <a href="https://joukakudb-production.weweb.io/castle-detail/${c.id}" 
-           target="_blank"
-           style="text-decoration: underline; color: #1a73e8; font-weight: bold;">
-          ${c.name_jp}
-        </a>
-        `)
+    const marker = L.marker([c.latitude, c.longitude])      
   .bindTooltip(c.name_jp, {
     permanent: true,
     direction: "top",
@@ -80,6 +73,11 @@ async function plotCastles() {
     opacity: 0.9
   });
 
+    // マーカーをクリックしたら城の詳細ページを開く
+marker.on("click", () => {
+  const url = `https://joukakudb-production.weweb.io/castle-detail/${c.id}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+});
     window.castleLayer.addLayer(marker);
   });
 
