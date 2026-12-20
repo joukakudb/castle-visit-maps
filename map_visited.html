@@ -64,7 +64,9 @@ window.layerControl =
   L.control.layers(baseMaps).addTo(map);
 
     // ★ここで castleLayer を作る（map の後）
-    window.castleLayer = L.markerClusterGroup();
+    window.castleLayer = L.markerClusterGroup({
+      maxClusterRadius: 30
+    } );
     map.addLayer(window.castleLayer);
   </script>
 
