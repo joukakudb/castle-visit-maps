@@ -45,7 +45,9 @@ async function fetchCastles() {
     });
 
     const data = await res.json();
-
+console.log("取得URL:", url);
+console.log("HTTPステータス:", res.status);
+console.log("取得データ:", data);
     if (!res.ok) {
       throw new Error(
         `Supabase取得エラー: ${JSON.stringify(data)}`
