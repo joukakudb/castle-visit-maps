@@ -37,7 +37,10 @@ async function fetchCastles() {
     });
 
     const data = await res.json();
-
+console.log(
+  "Content-Range:",
+  res.headers.get("Content-Range")
+);
     console.log("取得URL:", url);
     console.log("HTTPステータス:", res.status);
 
