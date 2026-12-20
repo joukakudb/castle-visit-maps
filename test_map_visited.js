@@ -18,7 +18,7 @@ const prefCode = params.get("pref");
 // ===============================
 async function fetchCastles() {
   const allCastles = [];
-  const pageSize = 500;
+  const pageSize = 3000;
 
   for (let offset = 0; ; offset += pageSize) {
     const url =
