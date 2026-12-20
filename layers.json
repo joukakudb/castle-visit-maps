@@ -1,0 +1,22 @@
+{
+  "11": {
+    "name": "CS立体図（shi-works）",
+    "url": "https://shi-works.com/raster-tiles/pref-saitama/saitama-csmap-tiles/{z}/{x}/{y}.webp",
+    "attribution": "CS立体図：<a href='https://github.com/shiwaku/csmap-tiles' target='_blank'>shi-works</a> / 原初データ：<a href='https://portal-pref-saitama.hub.arcgis.com/' target='_blank'>埼玉県3次元点群データ</a> / CC BY 4.0"
+
+  },
+
+  "09": {
+    "name": "CS立体図（栃木県「微地形図（CS立体図）」）",
+    "url": "https://rinya-tochigi.geospatial.jp/2023/rinya/tile/csmap/{z}/{x}/{y}.png",
+    "attribution": "微地形図（CS立体図） © 栃木県 (CC BY 4.0)"
+  },
+
+  "22": {
+    "name": "CS立体図（shi-works）",
+    "url": "https://shi-works.com/raster-tiles/pref-shizuoka/shizuoka-csmap-tiles/{z}/{x}/{y}.webp",
+    "attribution": "CS立体図：<a href='https://github.com/shiwaku/csmap-tiles' target='_blank'>shi-works</a> / 原初データ：<a href='https://www.geospatial.jp/ckan/dataset/shizuoka-2023-csmap' target='_blank'>静岡県CS立体図</a> / CC BY 4.0"
+
+  }
+
+}
