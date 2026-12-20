@@ -25,22 +25,36 @@ const prefCode = params.get("pref");  // "01"〜"47"
 //   - deleteflag
 // ===============================
 async function fetchCastles() {
-const url =
-  `${SUPABASE_URL}/rest/v1/vw_castle_search` +
-     `&is_visited=eq.true` +
-  `&select=id,name_jp,latitude,longitude`;
+  const url =
+    `${SUPABASE_URL}/rest/v1/vw_castle_search` +
+    `?is_visited=eq.true` +
+    `&select=id,name_jp,latitude,longitude`;
+
+  console.log("取得URL:", url);
 
   const res = await fetch(url, {
     headers: {
       apikey: API_KEY,
       Authorization: `Bearer ${API_KEY}`
-
     }
   });
 
-  return await res.json();
-}
+  const data = await res.json();
 
+  console.log("HTTPステータス:", res.status);
+  console.log("取得データ:", data);
+
+  if (!res.ok) {
+    console.error("Supabaseエラー:", data);
+    throw new Error(`Supabase取得失敗: ${res.status}`);
+  }
+
+  if (!Array.isArray(data)) {
+    throw new Error("取得データが配列ではありません");
+  }
+
+  return data;
+}
 
 // ===============================
 // 城を全部プロット（MarkerCluster使用）
