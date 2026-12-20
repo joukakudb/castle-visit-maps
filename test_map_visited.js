@@ -73,54 +73,9 @@ console.log("取得データ:", data);
 // ===============================
 // 城を全部プロット（MarkerCluster使用）
 // ===============================
-async function fetchCastles() {
-  const allCastles = [];
-  const pageSize = 500;
-
-  for (let offset = 0; ; offset += pageSize) {
-    const url =
-      `${SUPABASE_URL}/rest/v1/vw_castle_search` +
-      `?is_visited=eq.true` +
-      `&select=id,name_jp,latitude,longitude` +
-      `&order=id.asc` +
-      `&limit=${pageSize}` +
-      `&offset=${offset}`;
-
-    const res = await fetch(url, {
-      headers: {
-        apikey: API_KEY,
-        Authorization: `Bearer ${API_KEY}`
-      }
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(
-        `Supabase取得エラー: ${JSON.stringify(data)}`
-      );
-    }
-
-    if (!Array.isArray(data)) {
-      throw new Error("取得データが配列ではありません");
-    }
-
-    allCastles.push(...data);
-
-    console.log(
-      `取得中: ${allCastles.length}件`
-    );
-
-    if (data.length < pageSize) break;
-  }
-
-  console.log(
-    "訪問済みの城の総取得件数:",
-    allCastles.length
-  );
-
-  return allCastles;
-}
+async function plotCastles() {
+  const castles = await fetchCastles();
+  
   castles.forEach(c => {
     if (!c.latitude || !c.longitude) return;
 
