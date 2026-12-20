@@ -66,17 +66,20 @@ async function plotCastles() {
     if (!c.latitude || !c.longitude) return;
 
     const marker = L.marker([c.latitude, c.longitude])      
-  .bindTooltip(c.name_jp, {
-    permanent: true,
-    direction: "top",
-    offset: [0, -10],
-    opacity: 0.9
-  });
-
-    // マーカーをクリックしたら城の詳細ページを開く
-marker.on("click", () => {
-  const url = `https://joukakudb-production.weweb.io/castle-detail/${c.id}`;
-  window.open(url, "_blank", "noopener,noreferrer");
+  // 城名を常時表示し、クリックで詳細ページを開く
+marker.bindTooltip(`
+  <a href="https://myvisitrecord-production.weweb.io/castle_detail/${c.id}"
+     target="_blank"
+     rel="noopener noreferrer"
+     style="color: #1a73e8; text-decoration: underline; font-weight: bold;">
+    ${c.name_jp}
+  </a>
+`, {
+  permanent: true,
+  direction: "top",
+  offset: [0, -10],
+  opacity: 0.9,
+  interactive: true
 });
     window.castleLayer.addLayer(marker);
   });
