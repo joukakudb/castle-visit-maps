@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>訪問済み 城マップ</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <!-- MarkerCluster -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+    #map {
+      width: 100%;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- 地図の初期化（ここが必須） -->
+  <script>
+const map = L.map('map').setView([35.5, 139.5], 7);
+
+L.control.scale({
+  imperial: false
+}).addTo(map);
+
+const std = L.tileLayer(
+  "https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",
+  {
+    attribution: "Leaflet | 地理院タイル",
+    maxZoom: 18
+  }
+);
+
+const sekishoku = L.tileLayer(
+  "https://cyberjapandata.gsi.go.jp/xyz/sekishoku/{z}/{x}/{y}.png",
+  {
+    attribution: "Leaflet | 地理院タイル",
+    maxZoom: 15
+  }
+);
+
+// 初期表示
+std.addTo(map);
+
+const baseMaps = {
+  "標準地図": std,
+  "赤色立体図": sekishoku
+};
+
+window.layerControl =
+  L.control.layers(baseMaps).addTo(map);
+
+    // ★ここで castleLayer を作る（map の後）
+    window.castleLayer = L.markerClusterGroup({
+      maxClusterRadius: 30
+    } );
+    map.addLayer(window.castleLayer);
+  </script>
+
+  <!-- マーカー処理 -->
+  <script src="./map_visited.js"></script>
+</body>
+</html>
