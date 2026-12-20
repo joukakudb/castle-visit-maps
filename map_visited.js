@@ -115,3 +115,7 @@ fetch('./layers.json')
   })
   .catch(error => console.error(error));
 
+// 訪問済みの城を地図に表示
+plotCastles().catch(error => {
+  console.error("マーカー表示エラー:", error);
+});
