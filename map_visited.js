@@ -28,6 +28,7 @@ async function fetchCastles(prefCode) {
 const url =
   `${SUPABASE_URL}/rest/v1/vw_castle_search` +
   `?prefecture_id=eq.${prefCode}` +
+   `&is_visited=eq.true` +
   `&select=id,name_jp,latitude,longitude`;
 
   const res = await fetch(url, {
