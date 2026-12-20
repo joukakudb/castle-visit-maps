@@ -114,10 +114,3 @@ fetch('./layers.json')
   })
   .catch(error => console.error(error));
 
-
-// ===============================
-// 実行（読み込みを少し遅らせる）
-// ===============================
-setTimeout(() => {
-  plotCastles();
-}, 500);
